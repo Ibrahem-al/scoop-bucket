@@ -1,5 +1,5 @@
 {
-    "version": "0.7.0",
+    "version": "0.7.1",
     "description": "Local build queue for parallel coding agents",
     "homepage": "https://github.com/Ibrahem-al/loadcap",
     "license": "Apache-2.0",
@@ -10,8 +10,8 @@
         "Before 'scoop uninstall loadcap', if you set up agents: loadcap agents uninstall --all"
     ],
     "depends": "python",
-    "url": "https://github.com/Ibrahem-al/loadcap/releases/download/v0.7.0/loadcap-0.7.0-py3-none-any.whl",
-    "hash": "5622ddd8b76056a6049eeb908e91c71d9e1b098474260652ce3154451ed0dfae",
+    "url": "https://github.com/Ibrahem-al/loadcap/releases/download/v0.7.1/loadcap-0.7.1-py3-none-any.whl",
+    "hash": "dd4b278eb7688724945b157d8efef6241b381c1c7c2f63e2479c4d922d81b467",
     "installer": {
         "script": [
             "python -m venv \"$dir\\venv\"",
