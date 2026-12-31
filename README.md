@@ -16,7 +16,7 @@ loadcap init
 loadcap run -- npm run build
 ```
 
-**Upgrade:** `loadcap shutdown`, `scoop update loadcap`, `loadcap init`.
+**Upgrade:** when `loadcap status` shows no job, run `loadcap shutdown`, `scoop update`, `scoop update loadcap` and `loadcap init`. Without `scoop update` first, Scoop may not see the new version yet.
 **Remove:** `loadcap agents uninstall --all` if you set up agents, then `scoop uninstall loadcap`.
 
 The manifest is the one attached to each loadcap release. A workflow copies it here once a day, after installing it on Windows. Problems with loadcap itself: [its issues](https://github.com/Ibrahem-al/loadcap/issues).
