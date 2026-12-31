@@ -1,0 +1,65 @@
+# Takes over the manifest of a new loadcap release, after Windows has installed it. Only the last job can write.
+name: Update loadcap
+
+on:
+  schedule:
+    - cron: "41 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: update-loadcap
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      version: ${{ steps.release.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download -R Ibrahem-al/loadcap -p loadcap.json -D new
+          version=$(jq -r .version new/loadcap.json)
+          [[ "$version" =~ ^[0-9]+(\.[0-9]+)+$ ]] || { echo "unexpected version: $version"; exit 1; }
+          [ "$(jq -r .url new/loadcap.json)" = "https://github.com/Ibrahem-al/loadcap/releases/download/v$version/loadcap-$version-py3-none-any.whl" ]
+          if [ "$(jq -S . new/loadcap.json)" = "$(jq -S . bucket/loadcap.json)" ]; then echo "already at $version"; exit 0; fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        if: steps.release.outputs.version
+        with:
+          name: manifest
+          path: new/loadcap.json
+          retention-days: 7
+
+  test:
+    needs: check
+    if: needs.check.outputs.version
+    uses: ./.github/workflows/test.yml
+    with:
+      artifact: manifest
+
+  commit:
+    needs: [check, test]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: manifest
+          path: bucket
+      - env:
+          VERSION: ${{ needs.check.outputs.version }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "loadcap $VERSION" bucket/loadcap.json
+          git push

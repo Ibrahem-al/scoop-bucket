@@ -1,0 +1,55 @@
+# Installs loadcap with Scoop on Windows, queues one command and removes it again.
+name: Test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      artifact:
+        description: Artifact with a loadcap.json to test instead of the one in bucket/
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        if: inputs.artifact
+        with:
+          name: ${{ inputs.artifact }}
+          path: bucket
+      - name: Install Scoop
+        run: |
+          Invoke-RestMethod https://get.scoop.sh -OutFile "$env:RUNNER_TEMP/scoop.ps1"
+          & "$env:RUNNER_TEMP/scoop.ps1" -RunAsAdmin
+          "$HOME\scoop\shims" >> $env:GITHUB_PATH
+      - name: Install loadcap from this checkout
+        run: |
+          scoop install "$PWD\bucket\loadcap.json"
+          loadcap --version
+          if ($LASTEXITCODE) { throw 'loadcap does not start' }
+          $want = (Get-Content -Raw bucket/loadcap.json | ConvertFrom-Json).version
+          if ((loadcap --version) -notmatch [regex]::Escape($want)) { throw "not version $want" }
+      - name: Queue a command
+        run: |
+          loadcap start
+          loadcap run --strict --cpu 1 --ram 0.5 -- cmd /c "exit 7"
+          if ($LASTEXITCODE -ne 7) { throw "exit code $LASTEXITCODE" }
+          exit 0
+      - name: Remove it
+        run: |
+          loadcap shutdown
+          scoop uninstall loadcap
+          if (Test-Path "$HOME\scoop\apps\loadcap") { throw 'Scoop could not remove loadcap' }
+          exit 0
