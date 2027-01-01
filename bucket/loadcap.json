@@ -1,17 +1,17 @@
 {
-    "version": "0.7.1",
+    "version": "0.8.0",
     "description": "Local build queue for parallel coding agents",
     "homepage": "https://github.com/Ibrahem-al/loadcap",
     "license": "Apache-2.0",
     "notes": [
         "Windows support is experimental: https://github.com/Ibrahem-al/loadcap/blob/main/docs/faq.md#does-it-run-on-windows",
         "Start loadcap now and at every login: loadcap init",
-        "Before 'scoop update loadcap': loadcap shutdown. Afterwards: loadcap init",
+        "Upgrade, when 'loadcap status' shows no job: loadcap shutdown, scoop update, scoop update loadcap, loadcap init",
         "Before 'scoop uninstall loadcap', if you set up agents: loadcap agents uninstall --all"
     ],
     "depends": "python",
-    "url": "https://github.com/Ibrahem-al/loadcap/releases/download/v0.7.1/loadcap-0.7.1-py3-none-any.whl",
-    "hash": "dd4b278eb7688724945b157d8efef6241b381c1c7c2f63e2479c4d922d81b467",
+    "url": "https://github.com/Ibrahem-al/loadcap/releases/download/v0.8.0/loadcap-0.8.0-py3-none-any.whl",
+    "hash": "7c39b7a0b53a6a9d60c9d4000ea100d4e4ba41d57ccb443faf67f05a61e4f533",
     "installer": {
         "script": [
             "python -m venv \"$dir\\venv\"",
