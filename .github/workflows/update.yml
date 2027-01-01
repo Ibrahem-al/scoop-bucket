@@ -29,6 +29,8 @@ jobs:
           [[ "$version" =~ ^[0-9]+(\.[0-9]+)+$ ]] || { echo "unexpected version: $version"; exit 1; }
           [ "$(jq -r .url new/loadcap.json)" = "https://github.com/Ibrahem-al/loadcap/releases/download/v$version/loadcap-$version-py3-none-any.whl" ]
           if [ "$(jq -S . new/loadcap.json)" = "$(jq -S . bucket/loadcap.json)" ]; then echo "already at $version"; exit 0; fi
+          # a published release doesn't change: somebody has to look at it
+          [ "$version" != "$(jq -r .version bucket/loadcap.json)" ] || { echo "::error::loadcap.json of release $version is not the one in bucket/"; exit 1; }
           echo "version=$version" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
         if: steps.release.outputs.version
